@@ -33,6 +33,11 @@
         self.nixosModules.orangepi-5-plus
         { system.stateVersion = "24.11"; }
       ]).config.system.build.sdImage;
+      
+      turing-rk1 = (pkgs.nixos [
+        self.nixosModules.turing-rk1
+        { system.stateVersion = "24.11"; }
+      ]).config.system.build.sdImage;
     });
 
     templates = rec {

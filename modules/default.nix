@@ -234,4 +234,16 @@ self: rec {
       };
     };
   };
+
+  turing-rk1 = { pkgs, ... }: {
+    imports = [ rk3588x-board ];
+
+    board = {
+      name = "Turing RK 1";
+      uBootPackage = pkgs.ubootTuringRK1;
+
+      hardware.available = {
+      };
+    };
+  };
 }
