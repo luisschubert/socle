@@ -8,6 +8,7 @@ self: rec {
     imports = with self.inputs; [
       "${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
       ./util/fdt-overlays.nix
+      ./services/nix-store-init.nix
     ];
 
     options.board = with lib; {
@@ -70,6 +71,10 @@ self: rec {
         assertion = ! (lib.hasAttr name boardCfg.hardware.available) || (boardCfg.hardware.customOverlays.${name}.overlay == boardCfg.hardware.available.${name}.overlay);
         message = "Custom overlay '${name}' overrides a predefined overlay with a different configuration, which may be unintended.";
       }) boardCfg.hardware.customOverlays;
+
+      # Enable Nix store initialization on first boot for SD card systems
+      # This ensures the Nix database is properly initialized for runtime use
+      services.nix-store-init.enable = lib.mkDefault true;
 
       boot = {
         supportedFilesystems = lib.mkForce [
