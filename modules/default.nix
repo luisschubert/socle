@@ -82,12 +82,23 @@ self: rec {
 
         kernelParams = [
           "console=ttyFIQ0,1500000n8"
+          "rootflags=x-systemd.growfs"  # Tell systemd to automatically grow the root filesystem on mount
         ];
+
+        # Enable automatic partition growth on first boot
+        growPartition = true;
 
         initrd.includeDefaultModules = lib.mkForce false;
         initrd.availableKernelModules = lib.mkForce [];
 
         kernelPackages = pkgs.linuxPackagesFor self.packages.${pkgs.stdenv.buildPlatform.system}.linux-xunlong-rk35xx;
+        
+        # Ensure filesystem resize happens after partition growth
+        postBootCommands = lib.mkAfter ''
+          # Resize the root filesystem to fill the partition
+          # This is a safety measure in case x-systemd.growfs doesn't work
+          ${pkgs.e2fsprogs}/bin/resize2fs /dev/mmcblk0p2 2>/dev/null || true
+        '';
       };
 
       sdImage = {
